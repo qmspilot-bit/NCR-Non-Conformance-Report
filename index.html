@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QMSPilot NCR Non-Conformance Report Microtool</title>
+  <style>
+    :root {
+      --blue:#0a5ea8;
+      --blue2:#0e76c6;
+      --navy:#123047;
+      --ink:#172231;
+      --muted:#667085;
+      --light:#f5f8fb;
+      --line:#d9e2ec;
+      --green:#198754;
+      --amber:#f59f00;
+      --red:#c92a2a;
+      --card:#ffffff;
+      --shadow:0 12px 32px rgba(18,48,71,.12);
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:linear-gradient(135deg,#eef6fc 0%,#ffffff 45%,#f7fbff 100%);
+      color:var(--ink);
+    }
+    header {
+      position:sticky;
+      top:0;
+      z-index:10;
+      background:rgba(255,255,255,.94);
+      border-bottom:1px solid var(--line);
+      backdrop-filter:blur(10px);
+    }
+    .topbar {
+      max-width:1500px;
+      margin:0 auto;
+      padding:14px 20px;
+      display:flex;
+      justify-content:space-between;
+      gap:18px;
+      align-items:center;
+    }
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:290px;
+    }
+    .brand img {
+      height:48px;
+      max-width:210px;
+      object-fit:contain;
+    }
+    .brand-title h1 {
+      margin:0;
+      font-size:22px;
+      color:var(--navy);
+      letter-spacing:.2px;
+    }
+    .brand-title p {
+      margin:3px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .actions {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    button, .file-label {
+      border:0;
+      border-radius:10px;
+      padding:10px 13px;
+      font-weight:700;
+      font-size:13px;
+      cursor:pointer;
+      background:var(--blue);
+      color:white;
+      box-shadow:0 4px 12px rgba(10,94,168,.18);
+    }
+    button.secondary, .file-label.secondary { background:#eef4fa; color:var(--navy); box-shadow:none; border:1px solid var(--line); }
+    button.green { background:var(--green); }
+    button.amber { background:var(--amber); color:#1f2937; }
+    button.red { background:var(--red); }
+    button:hover, .file-label:hover { filter:brightness(.98); transform:translateY(-1px); }
+    .container {
+      max-width:1500px;
+      margin:22px auto;
+      padding:0 20px 40px;
+      display:grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap:20px;
+    }
+    .panel {
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel-header {
+      padding:18px 20px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(90deg,#ffffff,#f4f9fe);
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .panel-header h2 {
+      margin:0;
+      color:var(--navy);
+      font-size:18px;
+    }
+    .panel-header p {
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .section {
+      padding:18px 20px;
+      border-bottom:1px solid var(--line);
+    }
+    .section:last-child { border-bottom:0; }
+    .section-title {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:13px;
+    }
+    .section-title h3 {
+      margin:0;
+      font-size:16px;
+      color:var(--navy);
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:13px;
+    }
+    .field {
+      grid-column:span 6;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .field.third { grid-column:span 4; }
+    .field.full { grid-column:1 / -1; }
+    .field.quarter { grid-column:span 3; }
+    label {
+      font-size:12px;
+      color:#344054;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.35px;
+    }
+    input, select, textarea {
+      width:100%;
+      border:1px solid #cfd9e3;
+      border-radius:10px;
+      padding:10px 11px;
+      font-size:14px;
+      color:var(--ink);
+      background:white;
+      outline:none;
+    }
+    textarea { min-height:92px; resize:vertical; line-height:1.4; }
+    input:focus, select:focus, textarea:focus {
+      border-color:var(--blue2);
+      box-shadow:0 0 0 3px rgba(14,118,198,.12);
+    }
+    .hint {
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+    .pillbar {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+    .pill {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border-radius:999px;
+      padding:7px 10px;
+      background:#eef6fc;
+      color:var(--navy);
+      border:1px solid var(--line);
+      font-size:12px;
+      font-weight:700;
+    }
+    .status-pill {
+      display:inline-block;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      border:1px solid var(--line);
+      background:#eef4fa;
+      color:var(--navy);
+    }
+    .status-open { background:#fff4e6; color:#9a5b00; border-color:#ffe0a3; }
+    .status-hold { background:#e7f5ff; color:#075985; border-color:#bae6fd; }
+    .status-action { background:#fff0f0; color:#a61e1e; border-color:#ffc9c9; }
+    .status-closed { background:#eaf7ee; color:#146c43; border-color:#b7e4c7; }
+    .dynamic-card {
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fbfdff;
+      padding:14px;
+      margin:12px 0;
+    }
+    .dynamic-card h4 {
+      margin:0 0 12px;
+      color:var(--navy);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:14px;
+    }
+    .small-btn {
+      padding:7px 9px;
+      font-size:12px;
+      border-radius:8px;
+    }
+    .evidence-list {
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    .evidence-item {
+      border:1px dashed #b9c7d4;
+      border-radius:12px;
+      padding:10px;
+      background:#fff;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .evidence-item img {
+      height:58px;
+      width:78px;
+      object-fit:cover;
+      border-radius:9px;
+      border:1px solid var(--line);
+    }
+    .evidence-name {
+      font-weight:800;
+      font-size:13px;
+      color:var(--navy);
+      word-break:break-word;
+    }
+    .evidence-meta {
+      font-size:12px;
+      color:var(--muted);
+      margin-top:3px;
+    }
+    .preview {
+      position:sticky;
+      top:92px;
+      align-self:start;
+    }
+    .report {
+      padding:22px;
+      background:white;
+    }
+    .report-cover {
+      border:2px solid var(--blue);
+      border-radius:16px;
+      padding:18px;
+      background:linear-gradient(135deg,#ffffff,#f2f8fd);
+      margin-bottom:16px;
+    }
+    .report-logo {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .report-logo img {
+      height:42px;
+      max-width:190px;
+      object-fit:contain;
+    }
+    .report h2 {
+      margin:0;
+      color:var(--navy);
+      font-size:22px;
+    }
+    .report h3 {
+      color:var(--navy);
+      border-bottom:1px solid var(--line);
+      padding-bottom:7px;
+      margin:18px 0 10px;
+      font-size:15px;
+      text-transform:uppercase;
+      letter-spacing:.3px;
+    }
+    .report p {
+      margin:6px 0;
+      line-height:1.42;
+      font-size:13px;
+    }
+    .report table {
+      width:100%;
+      border-collapse:collapse;
+      margin:8px 0 14px;
+      font-size:12px;
+    }
+    .report th {
+      background:#eef6fc;
+      color:var(--navy);
+      text-align:left;
+      border:1px solid var(--line);
+      padding:8px;
+      vertical-align:top;
+    }
+    .report td {
+      border:1px solid var(--line);
+      padding:8px;
+      vertical-align:top;
+      word-break:break-word;
+    }
+    .watermark {
+      text-align:center;
+      color:var(--muted);
+      font-size:11px;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+      padding-top:10px;
+    }
+    .scoreboard {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:9px;
+      margin-top:12px;
+    }
+    .score {
+      background:white;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px;
+    }
+    .score b {
+      display:block;
+      color:var(--navy);
+      font-size:18px;
+    }
+    .score span {
+      color:var(--muted);
+      font-size:11px;
+      font-weight:700;
+      text-transform:uppercase;
+    }
+    .toast {
+      position:fixed;
+      right:22px;
+      bottom:22px;
+      background:var(--navy);
+      color:white;
+      padding:12px 16px;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      display:none;
+      z-index:99;
+      max-width:330px;
+      font-size:13px;
+    }
+    .hidden { display:none !important; }
+    input[type=file] { display:none; }
+    @media (max-width:1050px) {
+      .container { grid-template-columns:1fr; }
+      .preview { position:relative; top:auto; }
+      .field, .field.third, .field.quarter { grid-column:1 / -1; }
+      .topbar { align-items:flex-start; flex-direction:column; }
+      .actions { justify-content:flex-start; }
+    }
+    @media print {
+      body { background:white; }
+      header, .editor, .no-print, .toast { display:none !important; }
+      .container { display:block; max-width:none; padding:0; margin:0; }
+      .panel { box-shadow:none; border:0; }
+      .preview { position:static; }
+      .report { padding:0; }
+      .report-cover { break-inside:avoid; }
+      table, tr, td, th, .dynamic-card { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <img src="data:image/jpeg;base64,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" alt="QMSPilot Logo"/>
+        <div class="brand-title">
+          <h1>NCR Non-Conformance Report</h1>
+          <p>Disposition • Containment • CAPA • Effectiveness Verification</p>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <button onclick="loadDemo()" class="amber">Load Demo Scenario</button>
+        <button onclick="saveDraft()">Save Draft</button>
+        <button onclick="document.getElementById('draftLoader').click()" class="secondary">Load Draft</button>
+        <button onclick="exportJSON()" class="secondary">Export JSON</button>
+        <button onclick="window.print()" class="green">Print / Save PDF</button>
+        <button onclick="emailReport()" class="secondary">Email PDF Summary</button>
+        <button onclick="clearForm()" class="red">Clear</button>
+        <input id="draftLoader" type="file" accept=".json" onchange="loadDraftFile(event)">
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel editor">
+      <div class="panel-header">
+        <div>
+          <h2>NCR Intake & Decision Record</h2>
+          <p>Capture the issue, protect the customer, document disposition, assign action, and verify effectiveness.</p>
+        </div>
+        <span id="statusBadge" class="status-pill status-open">Open NCR</span>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><h3>1. NCR Identification</h3></div>
+        <div class="grid">
+          <div class="field third">
+            <label>NCR Number</label>
+            <input id="ncrNumber" value="NCR-2026-001" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Date Opened</label>
+            <input id="dateOpened" type="date" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>NCR Status</label>
+            <select id="ncrStatus" onchange="updatePreview()">
+              <option>Open</option>
+              <option>Contained / On Hold</option>
+              <option>Disposition Pending</option>
+              <option>Action In Progress</option>
+              <option>Effectiveness Review</option>
+              <option>Closed - Effective</option>
+              <option>Closed - Ineffective / Reopened</option>
+            </select>
+          </div>
+          <div class="field third">
+            <label>Detected By</label>
+            <input id="detectedBy" placeholder="Name / role / department" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Area / Process</label>
+            <input id="areaProcess" placeholder="Machine shop, receiving, assembly..." oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Source</label>
+            <select id="source" onchange="updatePreview()">
+              <option>Internal Inspection</option>
+              <option>Customer Complaint</option>
+              <option>Supplier Issue</option>
+              <option>Audit Finding</option>
+              <option>In-Process Check</option>
+              <option>Final Inspection</option>
+              <option>Receiving Inspection</option>
+              <option>Field / Warranty</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field third">
+            <label>Part / Product / Service</label>
+            <input id="part" placeholder="Part number or service description" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Serial / Lot / WO</label>
+            <input id="traceability" placeholder="Serial, lot, work order, PO" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Customer / Supplier</label>
+            <input id="customerSupplier" placeholder="Customer, supplier, or internal" oninput="updatePreview()">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><h3>2. Non-Conformance Description</h3></div>
+        <div class="grid">
+          <div class="field full">
+            <label>Requirement / Spec / Drawing / Procedure</label>
+            <textarea id="requirement" placeholder="What requirement was not met? Include drawing, spec, procedure, contract, PO, or inspection criteria." oninput="updatePreview()"></textarea>
+          </div>
+          <div class="field full">
+            <label>Description of Non-Conformance</label>
+            <textarea id="description" placeholder="Clearly describe what was found, where it was found, quantity affected, and objective evidence." oninput="updatePreview()"></textarea>
+          </div>
+          <div class="field third">
+            <label>Quantity Affected</label>
+            <input id="qtyAffected" placeholder="Example: 4 of 25" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Severity / Risk</label>
+            <select id="severity" onchange="updatePreview()">
+              <option>Low - No customer impact expected</option>
+              <option>Medium - Requires disposition control</option>
+              <option>High - Potential customer / safety / compliance impact</option>
+              <option>Critical - Stop shipment / leadership escalation</option>
+            </select>
+          </div>
+          <div class="field third">
+            <label>Immediate Containment Required?</label>
+            <select id="containmentRequired" onchange="updatePreview()">
+              <option>Yes</option>
+              <option>No</option>
+              <option>Under Review</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Immediate Containment / Segregation</label>
+            <textarea id="containment" placeholder="Tag, quarantine, stop shipment, sort, notify customer, notify supplier, protect next operation." oninput="updatePreview()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div>
+            <h3>3. Evidence Files & Photos</h3>
+            <p class="hint">Attach photos, inspection sheets, drawings, screenshots, supplier docs, or customer communication used for the disposition decision.</p>
+          </div>
+          <label for="evidenceInput" class="file-label">Add Evidence</label>
+          <input id="evidenceInput" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" onchange="addEvidence(event)">
+        </div>
+        <div id="evidenceList" class="evidence-list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <h3>4. Disposition Decision</h3>
+        </div>
+        <div class="grid">
+          <div class="field third">
+            <label>Recommended Disposition</label>
+            <select id="disposition" onchange="updatePreview()">
+              <option>Use As Is</option>
+              <option>Rework</option>
+              <option>Repair</option>
+              <option>Return to Supplier</option>
+              <option>Scrap</option>
+              <option>Sort / Screen</option>
+              <option>Customer Concession Required</option>
+              <option>Engineering Review Required</option>
+              <option>Hold Pending More Information</option>
+            </select>
+          </div>
+          <div class="field third">
+            <label>Disposition Owner</label>
+            <input id="dispositionOwner" placeholder="Name / role" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Disposition Due Date</label>
+            <input id="dispositionDue" type="date" oninput="updatePreview()">
+          </div>
+          <div class="field full">
+            <label>Disposition Rationale</label>
+            <textarea id="dispositionRationale" placeholder="Why is this disposition acceptable? Reference risk, spec, engineering judgment, customer approval, rework method, or supplier responsibility." oninput="updatePreview()"></textarea>
+          </div>
+        </div>
+
+        <div id="approvalList"></div>
+        <button onclick="addApproval()" class="secondary small-btn">+ Add Engineering / Quality / Operations Disposition</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div>
+            <h3>5. Root Cause / 5 Whys Link</h3>
+            <p class="hint">Not every NCR requires a full 5 Why. Use as many levels as needed to reach a controlled root cause.</p>
+          </div>
+          <button onclick="addWhy()" class="secondary small-btn">+ Add Why</button>
+        </div>
+        <div class="grid">
+          <div class="field full">
+            <label>Problem Statement for Root Cause</label>
+            <textarea id="problemStatement" placeholder="State the specific problem to analyze if CAPA is required." oninput="updatePreview()"></textarea>
+          </div>
+        </div>
+        <div id="whyList"></div>
+        <div class="grid">
+          <div class="field full">
+            <label>Root Cause Conclusion</label>
+            <textarea id="rootCause" placeholder="Document the most likely root cause. Use evidence, not opinion." oninput="updatePreview()"></textarea>
+          </div>
+          <div class="field full">
+            <label>Why Escaped / Detection Gap</label>
+            <textarea id="escapeCause" placeholder="Why was the issue not caught earlier? Inspection method, training, standard work, gage, supplier control, process control, etc." oninput="updatePreview()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div>
+            <h3>6. Corrective & Preventive Actions</h3>
+            <p class="hint">Add corrective actions to eliminate the cause and preventive actions to reduce repeat risk.</p>
+          </div>
+          <button onclick="addAction()" class="secondary small-btn">+ Add CAPA Action</button>
+        </div>
+        <div id="actionList"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <h3>7. Follow-Up & Effectiveness Verification</h3>
+        </div>
+        <div class="grid">
+          <div class="field third">
+            <label>Effectiveness Method</label>
+            <select id="effectivenessMethod" onchange="updatePreview()">
+              <option>Follow-up audit</option>
+              <option>Inspection sample review</option>
+              <option>Process data trend</option>
+              <option>No repeat occurrence after defined period</option>
+              <option>Training record verification</option>
+              <option>Customer feedback</option>
+              <option>Supplier corrective action review</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field third">
+            <label>Effectiveness Owner</label>
+            <input id="effectivenessOwner" placeholder="Name / role" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Target Review Date</label>
+            <input id="effectivenessDate" type="date" oninput="updatePreview()">
+          </div>
+          <div class="field full">
+            <label>Effectiveness Criteria</label>
+            <textarea id="effectivenessCriteria" placeholder="Define what must be true to close this NCR/CAPA as effective." oninput="updatePreview()"></textarea>
+          </div>
+          <div class="field full">
+            <label>Follow-Up Results</label>
+            <textarea id="followupResults" placeholder="Record actual follow-up results, evidence reviewed, and final determination." oninput="updatePreview()"></textarea>
+          </div>
+          <div class="field third">
+            <label>Final Effectiveness Result</label>
+            <select id="effectivenessResult" onchange="updatePreview()">
+              <option>Pending</option>
+              <option>Effective</option>
+              <option>Ineffective - Additional action required</option>
+              <option>Reopened</option>
+            </select>
+          </div>
+          <div class="field third">
+            <label>Closure Approval</label>
+            <input id="closureApproval" placeholder="Name / role" oninput="updatePreview()">
+          </div>
+          <div class="field third">
+            <label>Closure Date</label>
+            <input id="closureDate" type="date" oninput="updatePreview()">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel preview">
+      <div class="panel-header no-print">
+        <div>
+          <h2>Live Final Report Preview</h2>
+          <p>What you see here is what you can print, save as PDF, or use for screen captures.</p>
+        </div>
+      </div>
+      <div id="report" class="report"></div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  let evidence = [];
+  let approvals = [];
+  let whys = [];
+  let actions = [];
+
+  const $ = id => document.getElementById(id);
+  const safe = val => (val || "").toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const val = id => $(id) ? $(id).value : "";
+
+  function today() {
+    return new Date().toISOString().slice(0,10);
+  }
+
+  function addDays(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0,10);
+  }
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2800);
+  }
+
+  function formatDate(d) {
+    if(!d) return "";
+    const date = new Date(d + "T00:00:00");
+    if(isNaN(date)) return d;
+    return date.toLocaleDateString();
+  }
+
+  function setStatusBadge() {
+    const status = val("ncrStatus");
+    const badge = $("statusBadge");
+    badge.textContent = status + " NCR";
+    badge.className = "status-pill";
+    if(status.includes("Open")) badge.classList.add("status-open");
+    else if(status.includes("Hold") || status.includes("Pending")) badge.classList.add("status-hold");
+    else if(status.includes("Progress") || status.includes("Review") || status.includes("Reopened")) badge.classList.add("status-action");
+    else if(status.includes("Closed")) badge.classList.add("status-closed");
+  }
+
+  function addEvidence(event) {
+    const files = Array.from(event.target.files || []);
+    files.forEach(file => {
+      const item = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()),
+        name: file.name,
+        type: file.type || "file",
+        size: file.size,
+        note: "",
+        dataUrl: ""
+      };
+      if(file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          item.dataUrl = e.target.result;
+          evidence.push(item);
+          renderEvidence();
+          updatePreview();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        evidence.push(item);
+        renderEvidence();
+        updatePreview();
+      }
+    });
+    event.target.value = "";
+  }
+
+  function renderEvidence() {
+    const list = $("evidenceList");
+    if(!evidence.length) {
+      list.innerHTML = '<p class="hint">No evidence attached yet. Add photos, inspection records, customer emails, supplier certs, drawings, or screenshots.</p>';
+      return;
+    }
+    list.innerHTML = evidence.map((e,i) => `
+      <div class="evidence-item">
+        ${e.dataUrl ? `<img src="${e.dataUrl}" alt="Evidence preview">` : `<div class="pill">File</div>`}
+        <div style="flex:1">
+          <div class="evidence-name">${safe(e.name)}</div>
+          <div class="evidence-meta">${safe(e.type)} • ${Math.round((e.size||0)/1024)} KB</div>
+          <input style="margin-top:8px" placeholder="Evidence note / decision relevance" value="${safe(e.note)}" oninput="evidence[${i}].note=this.value; updatePreview();">
+        </div>
+        <button class="red small-btn" onclick="removeEvidence('${e.id}')">Remove</button>
+      </div>
+    `).join("");
+  }
+
+  function removeEvidence(id) {
+    evidence = evidence.filter(e => e.id !== id);
+    renderEvidence();
+    updatePreview();
+  }
+
+  function addApproval(data={}) {
+    approvals.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()),
+      function: data.function || "Quality",
+      decision: data.decision || "",
+      owner: data.owner || "",
+      date: data.date || "",
+      comments: data.comments || ""
+    });
+    renderApprovals();
+    updatePreview();
+  }
+
+  function renderApprovals() {
+    const list = $("approvalList");
+    list.innerHTML = approvals.map((a,i) => `
+      <div class="dynamic-card">
+        <h4>${safe(a.function)} Disposition Input <button class="red small-btn" onclick="removeApproval('${a.id}')">Remove</button></h4>
+        <div class="grid">
+          <div class="field third"><label>Function</label><select onchange="approvals[${i}].function=this.value; renderApprovals(); updatePreview();">
+            ${["Engineering","Quality","Operations","Purchasing","Supplier Quality","Customer / Program"].map(x => `<option ${a.function===x?'selected':''}>${x}</option>`).join("")}
+          </select></div>
+          <div class="field third"><label>Owner / Approver</label><input value="${safe(a.owner)}" oninput="approvals[${i}].owner=this.value; updatePreview();"></div>
+          <div class="field third"><label>Date</label><input type="date" value="${safe(a.date)}" oninput="approvals[${i}].date=this.value; updatePreview();"></div>
+          <div class="field full"><label>Decision / Comments</label><textarea oninput="approvals[${i}].comments=this.value; updatePreview();" placeholder="Disposition input, conditions, risk notes, approvals, rework instructions, customer concession need.">${safe(a.comments)}</textarea></div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function removeApproval(id) {
+    approvals = approvals.filter(a => a.id !== id);
+    renderApprovals();
+    updatePreview();
+  }
+
+  function addWhy(data={}) {
+    whys.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()),
+      why: data.why || "",
+      answer: data.answer || "",
+      evidence: data.evidence || ""
+    });
+    renderWhys();
+    updatePreview();
+  }
+
+  function renderWhys() {
+    const list = $("whyList");
+    list.innerHTML = whys.map((w,i) => `
+      <div class="dynamic-card">
+        <h4>Why #${i+1} <button class="red small-btn" onclick="removeWhy('${w.id}')">Remove</button></h4>
+        <div class="grid">
+          <div class="field full"><label>Why Question</label><input value="${safe(w.why)}" placeholder="Why did this happen?" oninput="whys[${i}].why=this.value; updatePreview();"></div>
+          <div class="field full"><label>Answer</label><textarea oninput="whys[${i}].answer=this.value; updatePreview();" placeholder="Evidence-based answer. Stop when the cause is specific, controllable, and actionable.">${safe(w.answer)}</textarea></div>
+          <div class="field full"><label>Evidence / Basis</label><input value="${safe(w.evidence)}" placeholder="Record, interview, measurement, inspection, trend, photo, supplier data..." oninput="whys[${i}].evidence=this.value; updatePreview();"></div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function removeWhy(id) {
+    whys = whys.filter(w => w.id !== id);
+    renderWhys();
+    updatePreview();
+  }
+
+  function addAction(data={}) {
+    actions.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()),
+      type: data.type || "Corrective",
+      action: data.action || "",
+      owner: data.owner || "",
+      due: data.due || "",
+      status: data.status || "Open",
+      completion: data.completion || ""
+    });
+    renderActions();
+    updatePreview();
+  }
+
+  function renderActions() {
+    const list = $("actionList");
+    if(!actions.length) {
+      list.innerHTML = '<p class="hint">No CAPA actions added yet.</p>';
+      return;
+    }
+    list.innerHTML = actions.map((a,i) => `
+      <div class="dynamic-card">
+        <h4>${safe(a.type)} Action #${i+1} <button class="red small-btn" onclick="removeAction('${a.id}')">Remove</button></h4>
+        <div class="grid">
+          <div class="field third"><label>Action Type</label><select onchange="actions[${i}].type=this.value; renderActions(); updatePreview();">
+            ${["Corrective","Preventive","Containment","Detection Improvement","Training","Supplier Action","Documentation Update"].map(x => `<option ${a.type===x?'selected':''}>${x}</option>`).join("")}
+          </select></div>
+          <div class="field third"><label>Owner</label><input value="${safe(a.owner)}" oninput="actions[${i}].owner=this.value; updatePreview();"></div>
+          <div class="field third"><label>Due Date</label><input type="date" value="${safe(a.due)}" oninput="actions[${i}].due=this.value; updatePreview();"></div>
+          <div class="field third"><label>Status</label><select onchange="actions[${i}].status=this.value; updatePreview();">
+            ${["Open","In Progress","Waiting on Support","Complete","Overdue","Verified"].map(x => `<option ${a.status===x?'selected':''}>${x}</option>`).join("")}
+          </select></div>
+          <div class="field full"><label>Action Description</label><textarea oninput="actions[${i}].action=this.value; updatePreview();" placeholder="Specific action to address the cause, escape point, or recurrence risk.">${safe(a.action)}</textarea></div>
+          <div class="field full"><label>Completion Evidence / Notes</label><textarea oninput="actions[${i}].completion=this.value; updatePreview();" placeholder="What proves the action was completed? Link to training, revised procedure, updated router, inspection record, supplier response, etc.">${safe(a.completion)}</textarea></div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function removeAction(id) {
+    actions = actions.filter(a => a.id !== id);
+    renderActions();
+    updatePreview();
+  }
+
+  function collectData() {
+    return {
+      savedAt: new Date().toISOString(),
+      fields: {
+        ncrNumber: val("ncrNumber"), dateOpened: val("dateOpened"), ncrStatus: val("ncrStatus"), detectedBy: val("detectedBy"),
+        areaProcess: val("areaProcess"), source: val("source"), part: val("part"), traceability: val("traceability"),
+        customerSupplier: val("customerSupplier"), requirement: val("requirement"), description: val("description"),
+        qtyAffected: val("qtyAffected"), severity: val("severity"), containmentRequired: val("containmentRequired"), containment: val("containment"),
+        disposition: val("disposition"), dispositionOwner: val("dispositionOwner"), dispositionDue: val("dispositionDue"),
+        dispositionRationale: val("dispositionRationale"), problemStatement: val("problemStatement"), rootCause: val("rootCause"),
+        escapeCause: val("escapeCause"), effectivenessMethod: val("effectivenessMethod"), effectivenessOwner: val("effectivenessOwner"),
+        effectivenessDate: val("effectivenessDate"), effectivenessCriteria: val("effectivenessCriteria"), followupResults: val("followupResults"),
+        effectivenessResult: val("effectivenessResult"), closureApproval: val("closureApproval"), closureDate: val("closureDate")
+      },
+      evidence, approvals, whys, actions
+    };
+  }
+
+  function applyData(data) {
+    const f = data.fields || {};
+    Object.keys(f).forEach(k => { if($(k)) $(k).value = f[k]; });
+    evidence = data.evidence || [];
+    approvals = data.approvals || [];
+    whys = data.whys || [];
+    actions = data.actions || [];
+    renderEvidence(); renderApprovals(); renderWhys(); renderActions(); updatePreview();
+  }
+
+  function saveDraft() {
+    localStorage.setItem("qmspilot_ncr_draft", JSON.stringify(collectData()));
+    showToast("Draft saved in this browser.");
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(collectData(), null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (val("ncrNumber") || "QMSPilot-NCR-Draft") + ".json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function loadDraftFile(event) {
+    const file = event.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        applyData(JSON.parse(e.target.result));
+        showToast("Draft loaded successfully.");
+      } catch(err) {
+        showToast("Could not load draft. Please select a valid QMSPilot NCR JSON file.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  function clearForm() {
+    if(!confirm("Clear the NCR form? Save or export first if needed.")) return;
+    document.querySelectorAll("input, textarea").forEach(el => { if(el.type !== "file") el.value = ""; });
+    document.querySelectorAll("select").forEach(el => el.selectedIndex = 0);
+    evidence = []; approvals = []; whys = []; actions = [];
+    $("ncrNumber").value = "NCR-" + new Date().getFullYear() + "-001";
+    $("dateOpened").value = today();
+    addApproval({function:"Engineering"});
+    addApproval({function:"Quality"});
+    addApproval({function:"Operations"});
+    addWhy(); addWhy(); addWhy();
+    addAction({type:"Containment"});
+    addAction({type:"Corrective"});
+    renderEvidence(); renderApprovals(); renderWhys(); renderActions(); updatePreview();
+  }
+
+  function emailReport() {
+    const subject = encodeURIComponent("QMSPilot NCR Report - " + (val("ncrNumber") || "NCR"));
+    const body = encodeURIComponent(
+`Please find the NCR summary below. For formal record, use the Print / Save PDF option in QMSPilot and attach the saved PDF.
+
+NCR: ${val("ncrNumber")}
+Status: ${val("ncrStatus")}
+Part / Product: ${val("part")}
+Traceability: ${val("traceability")}
+Area / Process: ${val("areaProcess")}
+Disposition: ${val("disposition")}
+Root Cause: ${val("rootCause")}
+Effectiveness Result: ${val("effectivenessResult")}
+
+Summary:
+${val("description")}
+
+Containment:
+${val("containment")}
+
+Disposition Rationale:
+${val("dispositionRationale")}
+
+CAPA Actions:
+${actions.map((a,i)=>`${i+1}. [${a.type}] ${a.action} - Owner: ${a.owner}, Due: ${a.due}, Status: ${a.status}`).join("\n")}
+
+Powered by QMSPilot`
+    );
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  }
+
+  function row(label, value) {
+    return `<tr><th>${safe(label)}</th><td>${safe(value) || "&nbsp;"}</td></tr>`;
+  }
+
+  function updatePreview() {
+    setStatusBadge();
+    const openActions = actions.filter(a => !["Complete","Verified"].includes(a.status)).length;
+    const report = $("report");
+    report.innerHTML = `
+      <div class="report-cover">
+        <div class="report-logo"><img src="data:image/jpeg;base64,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" alt="QMSPilot"><div><h2>Non-Conformance Report</h2><p><b>${safe(val("ncrNumber"))}</b> • ${safe(val("ncrStatus"))} • Opened ${safe(formatDate(val("dateOpened")))}</p></div></div>
+        <div class="scoreboard">
+          <div class="score"><b>${safe(val("qtyAffected")) || "—"}</b><span>Quantity Affected</span></div>
+          <div class="score"><b>${actions.length}</b><span>CAPA Actions</span></div>
+          <div class="score"><b>${openActions}</b><span>Open Actions</span></div>
+          <div class="score"><b>${evidence.length}</b><span>Evidence Items</span></div>
+        </div>
+      </div>
+
+      <h3>1. Identification</h3>
+      <table>
+        ${row("Status", val("ncrStatus"))}
+        ${row("Detected By", val("detectedBy"))}
+        ${row("Area / Process", val("areaProcess"))}
+        ${row("Source", val("source"))}
+        ${row("Part / Product / Service", val("part"))}
+        ${row("Serial / Lot / Work Order", val("traceability"))}
+        ${row("Customer / Supplier", val("customerSupplier"))}
+        ${row("Severity / Risk", val("severity"))}
+      </table>
+
+      <h3>2. Non-Conformance</h3>
+      <p><b>Requirement Not Met:</b> ${safe(val("requirement")) || "Not entered."}</p>
+      <p><b>Description:</b> ${safe(val("description")) || "Not entered."}</p>
+      <p><b>Containment Required:</b> ${safe(val("containmentRequired"))}</p>
+      <p><b>Immediate Containment:</b> ${safe(val("containment")) || "Not entered."}</p>
+
+      <h3>3. Evidence</h3>
+      ${evidence.length ? `<table><tr><th>File / Photo</th><th>Type</th><th>Decision Note</th></tr>${evidence.map(e => `<tr><td>${safe(e.name)}</td><td>${safe(e.type)}</td><td>${safe(e.note)}</td></tr>`).join("")}</table>` : `<p>No evidence attached.</p>`}
+
+      <h3>4. Disposition Decision</h3>
+      <table>
+        ${row("Recommended Disposition", val("disposition"))}
+        ${row("Owner", val("dispositionOwner"))}
+        ${row("Due Date", formatDate(val("dispositionDue")))}
+        ${row("Rationale", val("dispositionRationale"))}
+      </table>
+      ${approvals.length ? `<table><tr><th>Function</th><th>Approver / Owner</th><th>Date</th><th>Decision / Comments</th></tr>${approvals.map(a => `<tr><td>${safe(a.function)}</td><td>${safe(a.owner)}</td><td>${safe(formatDate(a.date))}</td><td>${safe(a.comments)}</td></tr>`).join("")}</table>` : `<p>No functional disposition approvals added.</p>`}
+
+      <h3>5. Root Cause / 5 Whys</h3>
+      <p><b>Problem Statement:</b> ${safe(val("problemStatement")) || "Not entered."}</p>
+      ${whys.length ? `<table><tr><th>#</th><th>Why Question</th><th>Answer</th><th>Evidence</th></tr>${whys.map((w,i) => `<tr><td>${i+1}</td><td>${safe(w.why)}</td><td>${safe(w.answer)}</td><td>${safe(w.evidence)}</td></tr>`).join("")}</table>` : `<p>No Why analysis recorded.</p>`}
+      <p><b>Root Cause Conclusion:</b> ${safe(val("rootCause")) || "Not entered."}</p>
+      <p><b>Detection / Escape Gap:</b> ${safe(val("escapeCause")) || "Not entered."}</p>
+
+      <h3>6. Corrective & Preventive Actions</h3>
+      ${actions.length ? `<table><tr><th>Type</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th>Completion Evidence</th></tr>${actions.map(a => `<tr><td>${safe(a.type)}</td><td>${safe(a.action)}</td><td>${safe(a.owner)}</td><td>${safe(formatDate(a.due))}</td><td>${safe(a.status)}</td><td>${safe(a.completion)}</td></tr>`).join("")}</table>` : `<p>No CAPA actions added.</p>`}
+
+      <h3>7. Effectiveness Verification & Closure</h3>
+      <table>
+        ${row("Method", val("effectivenessMethod"))}
+        ${row("Owner", val("effectivenessOwner"))}
+        ${row("Target Review Date", formatDate(val("effectivenessDate")))}
+        ${row("Effectiveness Criteria", val("effectivenessCriteria"))}
+        ${row("Follow-Up Results", val("followupResults"))}
+        ${row("Final Result", val("effectivenessResult"))}
+        ${row("Closure Approval", val("closureApproval"))}
+        ${row("Closure Date", formatDate(val("closureDate")))}
+      </table>
+      <div class="watermark">Powered by QMSPilot • NCR Microtool • Demo-ready quality execution record</div>
+    `;
+  }
+
+  function loadDemo() {
+    $("ncrNumber").value = "NCR-2026-014";
+    $("dateOpened").value = today();
+    $("ncrStatus").value = "Action In Progress";
+    $("detectedBy").value = "Final Inspection - Quality Tech";
+    $("areaProcess").value = "Assembly / Final Inspection";
+    $("source").value = "Final Inspection";
+    $("part").value = "Gearbox output shaft assembly";
+    $("traceability").value = "WO-45872 / Serial TX-9041";
+    $("customerSupplier").value = "Internal build for customer shipment";
+    $("requirement").value = "Drawing 240-OS-118 requires output shaft keyway width of 0.500 in ±0.003 and final inspection verification before shipment.";
+    $("description").value = "Final inspection found the output shaft keyway measuring 0.507 in on 3 of 12 assemblies. Parts were tagged and placed on hold before shipment. No customer escape occurred.";
+    $("qtyAffected").value = "3 of 12";
+    $("severity").value = "Medium - Requires disposition control";
+    $("containmentRequired").value = "Yes";
+    $("containment").value = "All 12 units placed on quality hold. Three suspect assemblies identified with red tags. Remaining nine units rechecked and released only after second-party verification.";
+    $("disposition").value = "Rework";
+    $("dispositionOwner").value = "Manufacturing Engineering";
+    $("dispositionDue").value = addDays(3);
+    $("dispositionRationale").value = "Engineering determined the shafts can be reworked with an approved oversized key and documented drawing deviation for this work order only. Rework instructions must be attached to the traveler and verified by Quality before release.";
+    $("problemStatement").value = "Three output shaft assemblies had keyway width above the drawing tolerance at final inspection.";
+    $("rootCause").value = "The milling setup used an outdated setup sheet that did not include the revised cutter offset verification step after tool change.";
+    $("escapeCause").value = "The in-process check sheet only required first-piece dimensional verification and did not require re-verification after tool change.";
+    $("effectivenessMethod").value = "Inspection sample review";
+    $("effectivenessOwner").value = "Quality Engineer";
+    $("effectivenessDate").value = addDays(30);
+    $("effectivenessCriteria").value = "Next 30 output shaft assemblies show zero repeat keyway width nonconformances, updated setup sheet is in use, and operator training records are complete.";
+    $("followupResults").value = "Pending 30-day follow-up review.";
+    $("effectivenessResult").value = "Pending";
+    $("closureApproval").value = "";
+    $("closureDate").value = "";
+
+    evidence = [
+      {id:"e1", name:"Final inspection measurement photo.jpg", type:"image/jpeg", size:184000, note:"Shows out-of-tolerance keyway reading at final inspection.", dataUrl:""},
+      {id:"e2", name:"Drawing 240-OS-118 excerpt.pdf", type:"application/pdf", size:224000, note:"Defines 0.500 in ±0.003 keyway width requirement.", dataUrl:""},
+      {id:"e3", name:"Outdated setup sheet screenshot.png", type:"image/png", size:142000, note:"Setup sheet missing post-tool-change verification step.", dataUrl:""}
+    ];
+
+    approvals = [
+      {id:"a1", function:"Engineering", owner:"Mfg Engineer", date:today(), comments:"Approved rework using oversized key and controlled deviation for this WO only. Update setup sheet before next run."},
+      {id:"a2", function:"Quality", owner:"Quality Engineer", date:today(), comments:"Approved release only after rework verification and updated inspection record is attached."},
+      {id:"a3", function:"Operations", owner:"Assembly Supervisor", date:today(), comments:"Confirmed affected units are on hold and operators will complete retraining before next similar job."}
+    ];
+
+    whys = [
+      {id:"w1", why:"Why were keyways oversized?", answer:"The cutter offset was not verified after a tool change.", evidence:"Inspection readings and operator interview."},
+      {id:"w2", why:"Why was the cutter offset not verified after tool change?", answer:"The setup sheet did not require the post-tool-change verification step.", evidence:"Current setup sheet review."},
+      {id:"w3", why:"Why did the setup sheet miss the step?", answer:"The setup sheet was not updated after the last process change.", evidence:"Document revision comparison."},
+      {id:"w4", why:"Why was the process change not reflected in the setup sheet?", answer:"Document control handoff between engineering and operations was informal and not assigned to an owner.", evidence:"No change owner listed in change notes."}
+    ];
+
+    actions = [
+      {id:"c1", type:"Containment", action:"Hold and segregate all affected assemblies. Reinspect remaining units from the same work order.", owner:"Quality Tech", due:today(), status:"Complete", completion:"All 12 units verified. Three units tagged for rework."},
+      {id:"c2", type:"Corrective", action:"Revise the milling setup sheet to include cutter offset verification after every tool change.", owner:"Manufacturing Engineer", due:addDays(5), status:"In Progress", completion:"Draft revision started."},
+      {id:"c3", type:"Detection Improvement", action:"Update in-process inspection checklist to require second verification after tool changes.", owner:"Quality Engineer", due:addDays(7), status:"Open", completion:"Pending checklist update."},
+      {id:"c4", type:"Training", action:"Train operators and inspectors on the updated setup sheet and inspection checkpoint.", owner:"Assembly Supervisor", due:addDays(10), status:"Open", completion:"Training roster pending."},
+      {id:"c5", type:"Preventive", action:"Review top 10 recurring setup sheets for missing handoff or verification controls.", owner:"Operations Manager", due:addDays(21), status:"Open", completion:"Not started."}
+    ];
+    renderEvidence(); renderApprovals(); renderWhys(); renderActions(); updatePreview();
+    showToast("Demo NCR scenario loaded. Ready for screenshots or video recording.");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    $("dateOpened").value = today();
+    addApproval({function:"Engineering"});
+    addApproval({function:"Quality"});
+    addApproval({function:"Operations"});
+    addWhy({why:"Why did the non-conformance occur?"});
+    addWhy({why:"Why was the condition allowed by the process?"});
+    addWhy({why:"Why was it not detected earlier?"});
+    addAction({type:"Containment"});
+    addAction({type:"Corrective"});
+    renderEvidence(); renderApprovals(); renderWhys(); renderActions();
+    const saved = localStorage.getItem("qmspilot_ncr_draft");
+    if(saved) {
+      // Leave current starter visible unless user uses Load Draft, but keep browser draft available.
+    }
+    updatePreview();
+  });
+</script>
+</body>
+</html>
